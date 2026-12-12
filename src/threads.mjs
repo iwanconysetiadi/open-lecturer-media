@@ -69,7 +69,7 @@ export async function publishingLimit() {
   };
 }
 
-export async function createContainer({ text, imageUrl, altText, replyToId }) {
+export async function createContainer({ text, imageUrl, altText, replyToId, topicTag }) {
   const params = {
     media_type: imageUrl ? 'IMAGE' : 'TEXT',
     text,
@@ -79,6 +79,8 @@ export async function createContainer({ text, imageUrl, altText, replyToId }) {
     params.image_url = imageUrl;
     if (altText) params.alt_text = String(altText).slice(0, 1000);
   }
+  // Topik: satu tag per post, 1-50 karakter, tanpa titik dan ampersand.
+  if (topicTag) params.topic_tag = String(topicTag);
   // Balasan: menyambung post sebelumnya menjadi satu thread.
   if (replyToId) params.reply_to_id = replyToId;
   const res = await graphRequest(API, `/${config.userId}/threads`, { method: 'POST', params });

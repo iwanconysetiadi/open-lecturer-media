@@ -29,6 +29,12 @@ export function validatePost(post) {
   const platforms = platformsOf(post.meta);
   const images = imagesOf(post.meta);
   const parts = threadPartsOf(post);
+  const topic = String(post.meta.topic ?? '').trim();
+
+  if (topic) {
+    if (topic.length > 50) problems.push(`topic ${topic.length} karakter, batas Threads 50`);
+    if (/[.&]/.test(topic)) problems.push('topic tidak boleh memuat titik (.) atau ampersand (&)');
+  }
 
   if (!text) problems.push('teks post kosong');
 
@@ -179,6 +185,7 @@ export async function publishPost(post, { dryRun = false, log = console.log } = 
   // Thread bernomor: bagian pertama tayang, sisanya dibalas berurutan.
   if (parts) {
     const adapter = getPlatform('threads');
+    const topicTag = String(post.meta.topic ?? '').trim() || undefined;
 
     if (dryRun) {
       log(`  Threads: rencana thread ${parts.length} bagian (tidak memanggil API)`);
@@ -201,6 +208,7 @@ export async function publishPost(post, { dryRun = false, log = console.log } = 
         imageUrl: i === 0 ? imageUrls[0] ?? null : null,
         altText: i === 0 ? post.meta.alt : undefined,
         replyToId: parent,
+        topicTag,
       });
       await adapter.waitForContainer(containerId, {
         onTick: (status) => log(`  Threads: bagian ${i + 1} ${status}`),
@@ -237,7 +245,7 @@ export async function publishPost(post, { dryRun = false, log = console.log } = 
 
       const containerId = isCarousel
         ? await buildCarousel(adapter, imageUrls, { text, altText: post.meta.alt, log })
-        : await adapter.createContainer({ text, imageUrl: imageUrls[0] ?? null, altText: post.meta.alt });
+        : await adapter.createContainer({ text, imageUrl: imageUrls[0] ?? null, altText: post.meta.alt, topicTag: post.meta.topic });
 
       log(`  ${adapter.label}: container ${containerId}`);
 

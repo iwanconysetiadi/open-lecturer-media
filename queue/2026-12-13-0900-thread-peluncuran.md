@@ -3,6 +3,7 @@ when: 2026-12-13T09:00+07:00
 platform: threads
 status: draft
 thread: yes
+topic: Artificial Intelligence
 image: media/launch-card.jpg
 alt: Kartu peluncuran Open Lecturer versi 1 dengan logo dan alamat openlecturer.site
 ---
