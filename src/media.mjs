@@ -64,6 +64,9 @@ export function inspectLocalImage(image) {
 
 /** Cek apakah URL gambar benar-benar bisa diakses publik (dipakai oleh `doctor`). */
 export async function checkPublicUrl(url) {
+  if (!url || typeof url !== 'string') {
+    return { ok: false, status: 0, contentType: '', detail: 'URL gambar kosong' };
+  }
   try {
     const res = await fetch(url, {
       method: 'GET',

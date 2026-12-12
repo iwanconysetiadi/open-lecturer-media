@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import * as instagram from './instagram.mjs';
 import * as threads from './threads.mjs';
 import { config, hasInstagramAuth, hasThreadsAuth, saveEnv } from './config.mjs';
-import { checkPublicUrl, resolveImageUrl } from './media.mjs';
+import { checkPublicUrl, hasImage, resolveImageUrl } from './media.mjs';
 import { platformsOf } from './platforms.mjs';
 import { publishOne, runDue, validatePost } from './publisher.mjs';
 import { STATUS, listPosts, readPost } from './queue.mjs';
@@ -106,7 +106,7 @@ async function doctor() {
     warn('MEDIA_BASE_URL kosong — post bergambar akan gagal');
   } else {
     ok(`base URL ${config.mediaBaseUrl}`);
-    const sample = listPosts().find((p) => p.meta?.image && !/^https?:/i.test(p.meta.image));
+    const sample = listPosts().find((p) => hasImage(p.meta?.image) && !/^https?:/i.test(p.meta.image));
     if (!sample) {
       warn('belum ada post bergambar untuk diuji');
     } else {
