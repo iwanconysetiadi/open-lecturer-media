@@ -42,8 +42,9 @@ export const config = {
   instagramUserId: process.env.INSTAGRAM_USER_ID?.trim() ?? '',
   instagramToken: process.env.INSTAGRAM_ACCESS_TOKEN?.trim() ?? '',
   instagramTokenExpiresAt: process.env.INSTAGRAM_TOKEN_EXPIRES_AT?.trim() ?? '',
+  instagramLoginMethod: (process.env.INSTAGRAM_LOGIN_METHOD?.trim() || 'unified').toLowerCase(),
   instagramApiBase: process.env.INSTAGRAM_API_BASE?.trim() || 'https://graph.instagram.com',
-  instagramApiVersion: process.env.INSTAGRAM_API_VERSION?.trim() || 'v23.0',
+  instagramApiVersion: process.env.INSTAGRAM_API_VERSION?.trim() || 'v26.0',
 
   // Media & perilaku
   mediaBaseUrl: process.env.MEDIA_BASE_URL?.trim() ?? '',
@@ -57,7 +58,10 @@ export function hasThreadsAuth() {
 }
 
 export function hasInstagramAuth() {
-  return Boolean(config.instagramUserId && config.instagramToken);
+  if (!config.instagramToken) return false;
+  // Unified login tidak memerlukan INSTAGRAM_USER_ID (dibaca dari token).
+  if (config.instagramLoginMethod === 'unified') return true;
+  return Boolean(config.instagramUserId);
 }
 
 export function requireThreadsAuth() {

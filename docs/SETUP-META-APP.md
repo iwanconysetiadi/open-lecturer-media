@@ -79,43 +79,84 @@ Harus muncul `[ok] terhubung sebagai @openlecturer` dan kuota publish.
 
 Syarat: akun Instagram harus **Business** atau **Creator**. Ubah di aplikasi IG: *Settings → Account type and tools → Switch to professional account*.
 
-### 1. Tambahkan produk Instagram
+Sejak Oktober 2026, app baru hanya menyediakan **API setup with Unified login**. Setup ini **wajib business portfolio** (gratis) dan memakai *Business Integration System User token*, bukan token Instagram biasa.
 
-Di app yang sama: **Add product → Instagram → API setup with Instagram login**.
+### 1. Buat business portfolio
 
-### 2. Daftarkan tester
+Di app dashboard: **Use cases → Customise → Instagram API → API setup with Unified login**. Akan muncul peringatan *"Business portfolio selection is mandatory"* — klik **+ Business**, isi nama bisnis, nama Anda, dan email. Tanpa ini token tidak bisa dibuat.
 
-**Instagram → API setup with Instagram login → Add account** (atau *Roles → Instagram Testers*), masukkan username IG Anda.
+### 2. Masukkan akun Instagram ke portfolio
 
-Terima undangan di aplikasi IG: *Settings → Apps and websites → Tester invites → Accept*.
+<https://business.facebook.com/settings> → **Accounts → Instagram accounts → Add → Connect account** → login akun IG Anda → **Allow**.
 
-### 3. Ambil token
+Kalau daftar ini kosong, konfigurasi token nanti tidak akan punya akun untuk dipilih.
 
-Di halaman yang sama, klik **Generate token** untuk akun tersebut, dengan scope:
+### 3. Buat konfigurasi
 
-- `instagram_business_basic`
-- `instagram_business_content_publish`
+Masih di **API setup with Unified login**:
 
-Salin dua nilai:
+1. **Create configuration**
+2. Name: `openlecturer-autopost`
+3. Access token: **System-user access token (SUAT)**
+4. Expiration: **Never**
+5. Assets: centang akun Instagram Anda
+6. Permissions: `instagram_basic`, `instagram_content_publish`
+7. **Save**
 
-- **Instagram business account ID** → `INSTAGRAM_USER_ID`
-- **Access token** → `INSTAGRAM_ACCESS_TOKEN`
+### 4. Beri system user akses ke app
 
-Token dari dashboard berlaku singkat. Segera perpanjang:
+Ini bagian yang paling sering gagal dengan pesan *"No permissions available"*.
+
+1. <https://business.facebook.com/settings> → **Users → System users**
+2. Buka system user Anda (atau **Add** → nama `openlecturer-bot` → **Admin**)
+3. **⋯ → Assign assets → Apps** → pilih app Anda → aktifkan **Full control** → **Save changes**
+4. Sekalian: **Assign assets → Instagram accounts** → pilih akun Anda → **Full control**
+
+### 5. Generate token
+
+Di halaman system user, klik **Generate token** → pilih app Anda → centang `instagram_basic` + `instagram_content_publish` → **Generate**.
+
+Klik **Copy**, lalu:
 
 ```powershell
-node src/cli.mjs refresh --platform instagram --save
+powershell -ExecutionPolicy Bypass -File scripts\simpan-token.ps1
 ```
 
-### 4. Verifikasi
+Script itu mengambil token langsung dari clipboard, jadi tidak ada risiko salah tempel.
+
+**Penting:** ikon copy di sebelah **Configuration ID** menyalin ID (16 digit), **bukan** token. Token selalu panjang ratusan karakter dan diawali `EAA...`.
+
+### 6. Verifikasi
 
 ```powershell
 npm run doctor
 ```
 
-Harus muncul `[ok] terhubung sebagai @akun (BUSINESS)`.
+Harus muncul:
 
-Kalau muncul peringatan *bukan Business/Creator*, publish akan ditolak — ubah tipe akun dulu.
+```
+[ok]  metode Unified login (System User token)
+[ok]  terhubung sebagai @akun_anda
+[ok]  kuota publish 0/100 per 24 jam
+```
+
+`INSTAGRAM_USER_ID` boleh dikosongkan — kode membacanya dari token. Kalau diisi manual, pakai ID 17 digit dari:
+
+```
+https://graph.facebook.com/v26.0/me/assigned_instagram_accounts?access_token=TOKEN
+```
+
+---
+
+## Bagian 2b — App lama (API setup with Instagram login)
+
+Hanya untuk app yang dibuat sebelum Oktober 2026. Setel `INSTAGRAM_LOGIN_METHOD=instagram` di `.env`, lalu:
+
+1. **Add product → Instagram → API setup with Instagram login**
+2. Daftarkan akun sebagai tester, terima di IG: *Settings → Apps and websites → Tester invites*
+3. **Generate token** dengan scope `instagram_business_basic` + `instagram_business_content_publish`
+4. Isi `INSTAGRAM_USER_ID` dan `INSTAGRAM_ACCESS_TOKEN`
+5. `node src/cli.mjs refresh --platform instagram --save` (token 60 hari)
 
 ---
 

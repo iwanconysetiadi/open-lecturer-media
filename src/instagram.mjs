@@ -2,21 +2,64 @@ import { config, hasInstagramAuth } from './config.mjs';
 import { GraphError, graphRequest } from './http.mjs';
 import { sleep } from './util.mjs';
 
-const VERSION = config.instagramApiVersion;
-const API = `${config.instagramApiBase}/${VERSION}`;
+/**
+ * Dua jenis setup Instagram API:
+ *  - "unified"   : Business Integration System User token, host graph.facebook.com,
+ *                  akun dibaca dari /me/assigned_instagram_accounts (wajib business portfolio)
+ *  - "instagram" : Instagram User token 60 hari, host graph.instagram.com
+ */
+const METHOD = config.instagramLoginMethod === 'instagram' ? 'instagram' : 'unified';
+const HOST = METHOD === 'unified' ? 'https://graph.facebook.com' : config.instagramApiBase;
+const API = `${HOST}/${config.instagramApiVersion}`;
 
 export const label = 'Instagram';
 export const ready = hasInstagramAuth;
+export const method = METHOD;
+export const canRefresh = METHOD !== 'unified';
 
-export async function whoAmI() {
-  return graphRequest(API, `/${config.instagramUserId}`, {
-    params: { fields: 'id,username,account_type', access_token: config.instagramToken },
+let cachedId = config.instagramUserId || '';
+
+/** Unified login kadang tidak memberi user id di .env; ambil dari token. */
+export async function resolveUserId() {
+  if (cachedId) return cachedId;
+
+  if (METHOD !== 'unified') {
+    throw new GraphError('INSTAGRAM_USER_ID belum diisi di .env');
+  }
+
+  const res = await graphRequest(API, '/me/assigned_instagram_accounts', {
+    params: { fields: 'id,username', access_token: config.instagramToken },
   });
+  const accounts = res?.data ?? [];
+
+  if (!accounts.length) {
+    throw new GraphError(
+      'Token ini tidak punya akses ke akun Instagram mana pun. Tambahkan akun IG sebagai asset di konfigurasi Unified login.',
+    );
+  }
+  if (accounts.length > 1) {
+    const list = accounts.map((a) => `  - ${a.username ?? '(tanpa nama)'} = ${a.id}`).join('\n');
+    throw new GraphError(
+      `Token punya akses ke ${accounts.length} akun Instagram. Isi INSTAGRAM_USER_ID dengan salah satu:\n${list}`,
+    );
+  }
+
+  cachedId = accounts[0].id;
+  return cachedId;
 }
 
-/** Kuota publish Instagram (dihitung per 24 jam bergulir). */
+export async function whoAmI() {
+  const userId = await resolveUserId();
+  const res = await graphRequest(API, `/${userId}`, {
+    params: { fields: 'id,username,name', access_token: config.instagramToken },
+  });
+  return { ...res, id: res?.id ?? userId };
+}
+
+/** Kuota publish Instagram (24 jam bergulir). */
 export async function publishingLimit() {
-  const res = await graphRequest(API, `/${config.instagramUserId}/content_publishing_limit`, {
+  const userId = await resolveUserId();
+  const res = await graphRequest(API, `/${userId}/content_publishing_limit`, {
     params: { fields: 'quota_usage,config', access_token: config.instagramToken },
   });
   const item = res?.data?.[0] ?? {};
@@ -30,7 +73,8 @@ export async function createContainer({ text, imageUrl }) {
   if (!imageUrl) {
     throw new GraphError('Instagram tidak mendukung post teks saja. Tambahkan field "image".');
   }
-  const res = await graphRequest(API, `/${config.instagramUserId}/media`, {
+  const userId = await resolveUserId();
+  const res = await graphRequest(API, `/${userId}/media`, {
     method: 'POST',
     params: { image_url: imageUrl, caption: text, access_token: config.instagramToken },
   });
@@ -55,7 +99,8 @@ export async function waitForContainer(containerId, { attempts = 10, delayMs = 6
 }
 
 export async function publishContainer(containerId) {
-  const res = await graphRequest(API, `/${config.instagramUserId}/media_publish`, {
+  const userId = await resolveUserId();
+  const res = await graphRequest(API, `/${userId}/media_publish`, {
     method: 'POST',
     params: { creation_id: containerId, access_token: config.instagramToken },
   });
@@ -76,7 +121,8 @@ export async function permalink(mediaId) {
 
 export async function latestPost() {
   try {
-    const res = await graphRequest(API, `/${config.instagramUserId}/media`, {
+    const userId = await resolveUserId();
+    const res = await graphRequest(API, `/${userId}/media`, {
       params: { fields: 'id,permalink,timestamp', limit: 1, access_token: config.instagramToken },
     });
     return res?.data?.[0] ?? null;
@@ -85,8 +131,11 @@ export async function latestPost() {
   }
 }
 
-/** Token Instagram (Instagram Login) juga berlaku 60 hari dan bisa diperpanjang. */
+/** Hanya untuk setup "instagram" (token 60 hari). Unified login memakai System User token. */
 export function refreshToken(token = config.instagramToken) {
+  if (METHOD === 'unified') {
+    throw new GraphError('Token Unified login tidak diperpanjang lewat endpoint refresh. Atur expiry "Never" saat membuat konfigurasi.');
+  }
   return graphRequest('https://graph.instagram.com', '/refresh_access_token', {
     params: { grant_type: 'ig_refresh_token', access_token: token },
   });

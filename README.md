@@ -99,7 +99,7 @@ Catatan jujur: penjadwal ini jalan hanya saat PC menyala dan Anda login. Kalau b
 | Panjang teks | 500 karakter | 2.200 karakter |
 | Gambar | JPG/PNG, maks 8 MB | **JPEG saja**, rasio 4:5–1.91:1 |
 | Post teks saja | bisa | **tidak bisa**, wajib gambar |
-| Kuota | 250 post / 24 jam | kuota lebih ketat, cek `npm run limit` |
+| Kuota | 250 post / 24 jam | 100 post / 24 jam |
 | Link | maks 5 per post | tidak dibatasi ketat |
 | Penjadwalan API | tidak ada, harus cron sendiri | tidak ada, harus cron sendiri |
 | Container kedaluwarsa | 24 jam | 24 jam |

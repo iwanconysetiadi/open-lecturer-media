@@ -77,15 +77,21 @@ async function doctor() {
   say('');
   say('Instagram');
   if (!hasInstagramAuth()) {
-    warn('belum dikonfigurasi (INSTAGRAM_USER_ID / INSTAGRAM_ACCESS_TOKEN kosong)');
+    warn(`belum dikonfigurasi (metode: ${instagram.method}) — INSTAGRAM_ACCESS_TOKEN kosong`);
   } else {
-    ok(`user id ${config.instagramUserId}`);
-    expiryReport('token', config.instagramTokenExpiresAt);
+    ok(`metode ${instagram.method === 'unified' ? 'Unified login (System User token)' : 'Instagram login (60 hari)'}`);
+    if (config.instagramUserId) ok(`user id ${config.instagramUserId}`);
+    else if (instagram.method === 'unified') ok('user id dibaca otomatis dari token');
+    if (instagram.method === 'unified') {
+      ok('token System User (expiry diatur saat membuat konfigurasi)');
+    } else {
+      expiryReport('token', config.instagramTokenExpiresAt);
+    }
     try {
       const me = await instagram.whoAmI();
-      const type = me.account_type ?? me.accountType ?? '?';
-      ok(`terhubung sebagai @${me.username ?? '?'} (${type})`);
-      if (!['BUSINESS', 'MEDIA_CREATOR', 'CREATOR'].includes(String(type).toUpperCase())) {
+      ok(`terhubung sebagai @${me.username ?? '?'}`);
+      const type = me.account_type ?? me.accountType ?? '';
+      if (type && !['BUSINESS', 'MEDIA_CREATOR', 'CREATOR'].includes(String(type).toUpperCase())) {
         warn('akun tampaknya bukan Business/Creator — publish Instagram akan ditolak');
       }
     } catch (err) {
@@ -97,6 +103,7 @@ async function doctor() {
     } catch (err) {
       bad(`cek kuota gagal: ${err.message}`);
     }
+    if (!config.instagramUserId) warn('INSTAGRAM_USER_ID kosong — id dibaca ulang dari token setiap kali');
   }
 
   // --- Media ---
@@ -247,13 +254,17 @@ async function refresh() {
   }
 
   if (only !== 'threads' && config.instagramToken) {
-    try {
-      const res = await instagram.refreshToken(config.instagramToken);
-      const expiresAt = new Date(Date.now() + Number(res.expires_in ?? 5_184_000) * 1000).toISOString();
-      ok(`Instagram: token diperpanjang, berlaku s/d ${nowStamp(new Date(expiresAt))}`);
-      if (hasFlag('save')) saveEnv({ INSTAGRAM_ACCESS_TOKEN: res.access_token, INSTAGRAM_TOKEN_EXPIRES_AT: expiresAt });
-    } catch (err) {
-      bad(`Instagram: ${err.message}`);
+    if (!instagram.canRefresh) {
+      warn('Instagram: token Unified login tidak perlu diperpanjang (System User token)');
+    } else {
+      try {
+        const res = await instagram.refreshToken(config.instagramToken);
+        const expiresAt = new Date(Date.now() + Number(res.expires_in ?? 5_184_000) * 1000).toISOString();
+        ok(`Instagram: token diperpanjang, berlaku s/d ${nowStamp(new Date(expiresAt))}`);
+        if (hasFlag('save')) saveEnv({ INSTAGRAM_ACCESS_TOKEN: res.access_token, INSTAGRAM_TOKEN_EXPIRES_AT: expiresAt });
+      } catch (err) {
+        bad(`Instagram: ${err.message}`);
+      }
     }
   }
 
