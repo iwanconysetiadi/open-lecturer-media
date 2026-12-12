@@ -1,0 +1,21 @@
+{
+  "name": "openlecturer-threads",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Publisher otomatis Threads + Instagram untuk akun openlecturer (tanpa dependency, gratis)",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "doctor": "node src/cli.mjs doctor",
+    "list": "node src/cli.mjs list",
+    "check": "node src/cli.mjs check",
+    "run": "node src/cli.mjs run",
+    "watch": "node src/cli.mjs watch",
+    "limit": "node src/cli.mjs limit",
+    "whoami": "node src/cli.mjs whoami",
+    "login": "node src/cli.mjs login",
+    "contoh-gambar": "node scripts/buat-gambar-contoh.mjs"
+  }
+}
