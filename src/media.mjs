@@ -12,6 +12,22 @@ export function hasImage(value) {
 }
 
 /**
+ * Daftar gambar untuk satu post.
+ * `images:` (dipisah koma) untuk carousel, `image:` untuk satu gambar.
+ */
+export function imagesOf(meta = {}) {
+  const raw = String(meta.images ?? '').trim();
+  if (raw) {
+    return raw
+      .split(/[,\n]/)
+      .map((s) => s.trim())
+      .filter((s) => hasImage(s));
+  }
+  const single = String(meta.image ?? '').trim();
+  return hasImage(single) ? [single] : [];
+}
+
+/**
  * Ubah nilai field `image` menjadi URL publik yang bisa dibaca server Meta.
  * - Kosong / none  -> post teks saja
  * - http(s)://...  -> dipakai apa adanya

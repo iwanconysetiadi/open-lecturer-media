@@ -82,6 +82,28 @@ export async function createContainer({ text, imageUrl }) {
   return res.id;
 }
 
+/** Satu slide carousel Instagram. */
+export async function createCarouselItem({ imageUrl }) {
+  const userId = await resolveUserId();
+  const res = await graphRequest(API, `/${userId}/media`, {
+    method: 'POST',
+    params: { image_url: imageUrl, is_carousel_item: 'true', access_token: config.instagramToken },
+  });
+  if (!res?.id) throw new GraphError(`Gagal membuat slide carousel Instagram: ${JSON.stringify(res)}`);
+  return res.id;
+}
+
+/** Container induk carousel Instagram (2-10 slide). */
+export async function createCarousel({ childIds, text }) {
+  const userId = await resolveUserId();
+  const res = await graphRequest(API, `/${userId}/media`, {
+    method: 'POST',
+    params: { media_type: 'CAROUSEL', children: childIds.join(','), caption: text, access_token: config.instagramToken },
+  });
+  if (!res?.id) throw new GraphError(`Gagal membuat carousel Instagram: ${JSON.stringify(res)}`);
+  return res.id;
+}
+
 export async function waitForContainer(containerId, { attempts = 10, delayMs = 6000, onTick } = {}) {
   for (let i = 1; i <= attempts; i += 1) {
     await sleep(i === 1 ? 4000 : delayMs);

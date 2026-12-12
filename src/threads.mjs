@@ -69,7 +69,7 @@ export async function publishingLimit() {
   };
 }
 
-export async function createContainer({ text, imageUrl, altText }) {
+export async function createContainer({ text, imageUrl, altText, replyToId }) {
   const params = {
     media_type: imageUrl ? 'IMAGE' : 'TEXT',
     text,
@@ -79,8 +79,39 @@ export async function createContainer({ text, imageUrl, altText }) {
     params.image_url = imageUrl;
     if (altText) params.alt_text = String(altText).slice(0, 1000);
   }
+  // Balasan: menyambung post sebelumnya menjadi satu thread.
+  if (replyToId) params.reply_to_id = replyToId;
   const res = await graphRequest(API, `/${config.userId}/threads`, { method: 'POST', params });
   if (!res?.id) throw new GraphError(`Gagal membuat container: ${JSON.stringify(res)}`);
+  return res.id;
+}
+
+/** Satu slide carousel Threads. */
+export async function createCarouselItem({ imageUrl, altText }) {
+  const params = {
+    media_type: 'IMAGE',
+    image_url: imageUrl,
+    is_carousel_item: 'true',
+    access_token: config.token,
+  };
+  if (altText) params.alt_text = String(altText).slice(0, 1000);
+  const res = await graphRequest(API, `/${config.userId}/threads`, { method: 'POST', params });
+  if (!res?.id) throw new GraphError(`Gagal membuat slide carousel: ${JSON.stringify(res)}`);
+  return res.id;
+}
+
+/** Container induk carousel Threads (2-20 slide). */
+export async function createCarousel({ childIds, text }) {
+  const res = await graphRequest(API, `/${config.userId}/threads`, {
+    method: 'POST',
+    params: {
+      media_type: 'CAROUSEL',
+      children: childIds.join(','),
+      text,
+      access_token: config.token,
+    },
+  });
+  if (!res?.id) throw new GraphError(`Gagal membuat carousel: ${JSON.stringify(res)}`);
   return res.id;
 }
 

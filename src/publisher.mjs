@@ -1,20 +1,34 @@
 import { extname } from 'node:path';
 import { config } from './config.mjs';
-import { hasImage, inspectLocalImage, resolveImageUrl } from './media.mjs';
+import { imagesOf, inspectLocalImage, resolveImageUrl } from './media.mjs';
 import { getPlatform, platformsOf } from './platforms.mjs';
 import { STATUS, isDue, listPosts, postTimestamp, writePost } from './queue.mjs';
-import { byteLength, isoStamp } from './util.mjs';
+import { byteLength, isoStamp, sleep } from './util.mjs';
 
 const LIMITS = {
-  threads: { chars: 500, links: 5, needsImage: false, imageFormat: 'JPG atau PNG' },
-  instagram: { chars: 2200, links: Infinity, needsImage: true, imageFormat: 'JPEG' },
+  threads: { chars: 500, links: 5, maxCarousel: 20 },
+  instagram: { chars: 2200, links: Infinity, maxCarousel: 10 },
 };
+
+/**
+ * Thread bernomor: satu file berisi beberapa bagian, dipisah baris `+++`.
+ * Aktif hanya jika frontmatter memuat `thread: yes`.
+ */
+export function threadPartsOf(post) {
+  if (String(post.meta?.thread ?? '').toLowerCase() !== 'yes') return null;
+  return post.text
+    .split(/\r?\n\+\+\+\r?\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
 
 export function validatePost(post) {
   const problems = [];
   const warnings = [];
   const text = (post.text ?? '').trim();
   const platforms = platformsOf(post.meta);
+  const images = imagesOf(post.meta);
+  const parts = threadPartsOf(post);
 
   if (!text) problems.push('teks post kosong');
 
@@ -22,6 +36,21 @@ export function validatePost(post) {
     problems.push('field "when" wajib diisi, contoh: 2026-12-15T09:00+07:00');
   } else if (!Number.isFinite(Date.parse(post.meta.when))) {
     problems.push(`field "when" tidak bisa dibaca: ${post.meta.when}`);
+  }
+
+  if (parts) {
+    if (platforms.length !== 1 || platforms[0] !== 'threads') {
+      problems.push('thread bernomor hanya untuk platform threads');
+    }
+    if (images.length) problems.push('thread bernomor tidak mendukung gambar');
+    if (parts.length < 2) problems.push('thread butuh minimal 2 bagian (pisahkan dengan baris +++)');
+    if (parts.length > 20) problems.push(`Threads maksimal 20 bagian per thread (ini ${parts.length})`);
+    parts.forEach((part, i) => {
+      if (part.length > LIMITS.threads.chars) {
+        problems.push(`bagian ${i + 1}: ${part.length} karakter, batas Threads ${LIMITS.threads.chars}`);
+      }
+    });
+    return { problems, warnings, imageUrls: [], platforms, imageCount: 0, threadPartCount: parts.length };
   }
 
   for (const name of platforms) {
@@ -40,77 +69,138 @@ export function validatePost(post) {
     warnings.push(`teks ${byteLength(text)} byte UTF-8 — Threads menghitung emoji per byte, bisa ditolak`);
   }
 
-  let imageUrl = null;
-  let localImage = null;
-  try {
-    imageUrl = resolveImageUrl(post.meta.image);
-  } catch (err) {
-    // Gambar lokal valid tapi belum ada base URL publik: izinkan check/dry-run,
-    // tapi publish sungguhan tetap diblokir di publishPost().
-    let fileExists = false;
+  const imageUrls = [];
+  let missingBase = false;
+
+  for (const image of images) {
     try {
-      fileExists = Boolean(inspectLocalImage(post.meta.image));
-    } catch {
-      fileExists = false;
-    }
-    if (!config.mediaBaseUrl && fileExists) {
-      warnings.push('MEDIA_BASE_URL kosong — gambar belum bisa diambil Meta sampai diisi');
-    } else {
-      problems.push(err.message);
-    }
-  }
-
-  try {
-    localImage = inspectLocalImage(post.meta.image);
-  } catch (err) {
-    problems.push(err.message);
-  }
-
-  if (platforms.includes('instagram')) {
-    if (!hasImage(post.meta.image)) {
-      problems.push('Instagram tidak menerima post teks saja — isi field "image"');
-    }
-
-    let ext = localImage?.ext ?? '';
-    if (!ext && imageUrl) {
+      imageUrls.push(resolveImageUrl(image));
+    } catch (err) {
+      let fileExists = false;
       try {
-        ext = extname(new URL(imageUrl).pathname);
+        fileExists = Boolean(inspectLocalImage(image));
+      } catch {
+        fileExists = false;
+      }
+      if (!config.mediaBaseUrl && fileExists) {
+        missingBase = true;
+      } else {
+        problems.push(err.message);
+      }
+    }
+
+    // Instagram hanya menerima JPEG
+    if (platforms.includes('instagram')) {
+      let ext = '';
+      try {
+        ext = inspectLocalImage(image)?.ext ?? '';
       } catch {
         ext = '';
       }
-    }
-    if (ext && !['.jpg', '.jpeg'].includes(ext.toLowerCase())) {
-      problems.push(`Instagram hanya menerima JPEG, gambar ini ${ext}. Simpan ulang sebagai .jpg`);
+      if (!ext && /^https?:\/\//i.test(image)) {
+        try {
+          ext = extname(new URL(image).pathname);
+        } catch {
+          ext = '';
+        }
+      }
+      if (ext && !['.jpg', '.jpeg'].includes(ext.toLowerCase())) {
+        problems.push(`Instagram hanya menerima JPEG, gambar "${image}" berekstensi ${ext}`);
+      }
     }
   }
 
-  return { problems, warnings, imageUrl, platforms };
+  if (missingBase) {
+    warnings.push('MEDIA_BASE_URL kosong — gambar belum bisa diambil Meta sampai diisi');
+  }
+
+  if (platforms.includes('instagram')) {
+    if (!images.length) problems.push('Instagram tidak menerima post teks saja — isi field "image" atau "images"');
+    else if (images.length > LIMITS.instagram.maxCarousel) {
+      problems.push(`Instagram maksimal 10 gambar per carousel (ini ${images.length})`);
+    }
+  }
+
+  if (images.length > 1 && platforms.includes('threads') && images.length > LIMITS.threads.maxCarousel) {
+    problems.push(`Threads maksimal 20 gambar per carousel (ini ${images.length})`);
+  }
+
+  return { problems, warnings, imageUrls, platforms, imageCount: images.length };
+}
+
+async function buildCarousel(adapter, imageUrls, { text, altText, log }) {
+  const childIds = [];
+  for (let i = 0; i < imageUrls.length; i += 1) {
+    childIds.push(
+      await adapter.createCarouselItem({ imageUrl: imageUrls[i], altText: i === 0 ? altText : '' }),
+    );
+    log(`  ${adapter.label}: slide ${i + 1}/${imageUrls.length}`);
+  }
+  return adapter.createCarousel({ childIds, text });
 }
 
 /**
  * Publish ke semua platform yang diminta.
- * Threads : POST /{id}/threads          -> POST /{id}/threads_publish
- * Instagram: POST /{id}/media           -> POST /{id}/media_publish
+ * Satu gambar  -> container biasa
+ * >1 gambar    -> carousel (slide dulu, lalu container induk)
  */
 export async function publishPost(post, { dryRun = false, log = console.log } = {}) {
-  const { problems, warnings, imageUrl, platforms } = validatePost(post);
+  const { problems, warnings, imageUrls, platforms, imageCount } = validatePost(post);
   if (problems.length) throw new Error(problems.join('; '));
-
-  if (!dryRun && hasImage(post.meta.image) && !imageUrl) {
-    throw new Error('Gambar tidak bisa diakses publik. Isi MEDIA_BASE_URL di .env atau pakai URL https langsung.');
-  }
 
   for (const warning of warnings) log(`  ! ${warning}`);
 
+  if (!dryRun && imageUrls.length !== imageCount) {
+    throw new Error('Gambar tidak bisa diakses publik. Isi MEDIA_BASE_URL di .env atau pakai URL https langsung.');
+  }
+
   const text = post.text.trim();
   const results = {};
+  const isCarousel = imageUrls.length > 1;
+  const parts = threadPartsOf(post);
+
+  // Thread bernomor: bagian pertama tayang, sisanya dibalas berurutan.
+  if (parts) {
+    const adapter = getPlatform('threads');
+
+    if (dryRun) {
+      log(`  Threads: rencana thread ${parts.length} bagian (tidak memanggil API)`);
+      return { results: { threads: { dryRun: true, partCount: parts.length } } };
+    }
+
+    if (!adapter.ready()) throw new Error('kredensial Threads belum diisi di .env');
+
+    const quota = await adapter.publishingLimit();
+    if (quota.usage + parts.length > quota.total) {
+      throw new Error(`kuota tidak cukup: sisa ${quota.total - quota.usage}, butuh ${parts.length}`);
+    }
+    log(`  Threads: kuota ${quota.usage}/${quota.total}, thread ${parts.length} bagian`);
+
+    const ids = [];
+    let parent = null;
+    for (let i = 0; i < parts.length; i += 1) {
+      const containerId = await adapter.createContainer({ text: parts[i], replyToId: parent });
+      await adapter.waitForContainer(containerId, {
+        onTick: (status) => log(`  Threads: bagian ${i + 1} ${status}`),
+      });
+      const mediaId = await adapter.publishContainer(containerId);
+      ids.push(mediaId);
+      parent = mediaId;
+      log(`  Threads: bagian ${i + 1}/${parts.length} tayang`);
+      if (i < parts.length - 1) await sleep(3000);
+    }
+
+    const link = await adapter.permalink(ids[0]);
+    log(`  Threads: thread tayang ${link ?? ids[0]}`);
+    return { results: { threads: { mediaId: ids[0], permalink: link, partIds: ids } } };
+  }
 
   for (const name of platforms) {
     const adapter = getPlatform(name);
 
     if (dryRun) {
       results[name] = { dryRun: true };
-      log(`  ${adapter.label}: rencana siap (tidak memanggil API)`);
+      log(`  ${adapter.label}: rencana ${isCarousel ? `carousel ${imageUrls.length} slide` : imageUrls.length ? '1 gambar' : 'teks'} (tidak memanggil API)`);
       continue;
     }
 
@@ -123,7 +213,10 @@ export async function publishPost(post, { dryRun = false, log = console.log } = 
       }
       log(`  ${adapter.label}: kuota ${quota.usage}/${quota.total}`);
 
-      const containerId = await adapter.createContainer({ text, imageUrl, altText: post.meta.alt });
+      const containerId = isCarousel
+        ? await buildCarousel(adapter, imageUrls, { text, altText: post.meta.alt, log })
+        : await adapter.createContainer({ text, imageUrl: imageUrls[0] ?? null, altText: post.meta.alt });
+
       log(`  ${adapter.label}: container ${containerId}`);
 
       await adapter.waitForContainer(containerId, {
@@ -161,6 +254,7 @@ function resultPatch(results) {
   if (results.threads) {
     patch.threads_post_id = results.threads.mediaId ?? '';
     patch.threads_permalink = results.threads.permalink ?? '';
+    if (results.threads.partIds) patch.threads_parts = results.threads.partIds.length;
   }
   if (results.instagram) {
     patch.ig_post_id = results.instagram.mediaId ?? '';
