@@ -1,7 +1,7 @@
 ---
 when: 2026-12-13T09:00+07:00
 platform: threads
-status: queued
+status: draft
 thread: yes
 ---
 1/20

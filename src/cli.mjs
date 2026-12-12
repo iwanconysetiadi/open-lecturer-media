@@ -147,12 +147,13 @@ function list() {
     const when = Date.parse(p.meta.when ?? '');
     const label = Number.isFinite(when) ? nowStamp(new Date(when)) : '??';
     const overdue = p.status === STATUS.QUEUED && Number.isFinite(when) && when < Date.now();
+    const carousel = String(p.meta.images ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     return [
       p.fileName,
       platformsOf(p.meta).join('+'),
       label,
       overdue ? `${p.status} (lewat)` : p.status,
-      p.meta.image || '-',
+      carousel.length ? `${carousel.length} gambar` : p.meta.image || '-',
       truncate(p.text, 40),
       p.error ?? '',
     ];
