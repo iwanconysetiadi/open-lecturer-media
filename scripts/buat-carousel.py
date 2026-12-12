@@ -226,8 +226,61 @@ CAROUSELS = {
 }
 
 
+def launch_card():
+    img = background()
+    d = ImageDraw.Draw(img)
+    logo = Image.open(ASSETS / "logo.png").convert("RGBA")
+    lw = 500
+    lh = round(logo.height * lw / logo.width)
+    logo = logo.resize((lw, lh), Image.LANCZOS)
+    img.paste(logo, ((W - lw) // 2, 190), logo)
+
+    kicker = "PELUNCURAN · VERSI 1"
+    fk = font(F_BOLD, 22)
+    kw = sum(d.textlength(c, font=fk) + 4 for c in kicker) - 4
+    spaced(d, ((W - kw) / 2, 392), kicker, fk, BLUE, 4)
+
+    text = "Ruang kerja akademik untuk mengajar, meneliti, dan menulis."
+    fnt = font(F_HEAD, 86)
+    lines = wrap(d, text, fnt, CONTENT_W)
+    y = 486
+    for line in lines:
+        w = d.textlength(line, font=fnt)
+        d.text(((W - w) / 2, y), line, font=fnt, fill=NAVY)
+        y += round(86 * 1.14)
+
+    d.line([(W / 2 - 60, y + 54), (W / 2 + 60, y + 54)], fill=BLUE, width=4)
+
+    sub = "Satu proyek untuk riset, pengajaran, penulisan, dan tinjauan.\nDengan asisten AI yang tetap bisa Anda periksa."
+    fs = font(F_BODY, 34)
+    sy = y + 108
+    for line in sub.split("\n"):
+        w = d.textlength(line, font=fs)
+        d.text(((W - w) / 2, sy), line, font=fs, fill=MUTED)
+        sy += 52
+
+    chips = ["Gratis", "Open-source", "Windows · macOS · Linux"]
+    fy = 1080
+    widths = [d.textlength(c, font=font(F_BOLD, 24)) + 48 for c in chips]
+    total = sum(widths) + 16 * (len(chips) - 1)
+    x = (W - total) / 2
+    for chip, cw in zip(chips, widths):
+        d.rounded_rectangle([x, fy, x + cw, fy + 54], 27, fill=(255, 255, 255), outline=(214, 225, 242), width=1)
+        d.text((x + 24, fy + 15), chip, font=font(F_BOLD, 24), fill=NAVY)
+        x += cw + 16
+
+    url = "openlecturer.site"
+    fu = font(F_BOLD, 34)
+    uw = d.textlength(url, font=fu)
+    d.text(((W - uw) / 2, 1200), url, font=fu, fill=BLUE)
+    return img
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    card = launch_card()
+    card.save(OUT / "launch-card.jpg", "JPEG", quality=92, optimize=True, progressive=True)
+    print(f"media/launch-card.jpg  {(OUT / 'launch-card.jpg').stat().st_size // 1024} KB")
     for key, slides in CAROUSELS.items():
         total = len(slides)
         for i, spec in enumerate(slides, start=1):

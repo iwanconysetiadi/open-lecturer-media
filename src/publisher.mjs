@@ -42,7 +42,7 @@ export function validatePost(post) {
     if (platforms.length !== 1 || platforms[0] !== 'threads') {
       problems.push('thread bernomor hanya untuk platform threads');
     }
-    if (images.length) problems.push('thread bernomor tidak mendukung gambar');
+    if (images.length > 1) problems.push('thread hanya mendukung 1 gambar, dipasang di bagian pertama');
     if (parts.length < 2) problems.push('thread butuh minimal 2 bagian (pisahkan dengan baris +++)');
     if (parts.length > 20) problems.push(`Threads maksimal 20 bagian per thread (ini ${parts.length})`);
     parts.forEach((part, i) => {
@@ -50,7 +50,24 @@ export function validatePost(post) {
         problems.push(`bagian ${i + 1}: ${part.length} karakter, batas Threads ${LIMITS.threads.chars}`);
       }
     });
-    return { problems, warnings, imageUrls: [], platforms, imageCount: 0, threadPartCount: parts.length };
+
+    const threadImages = [];
+    if (images.length === 1) {
+      try {
+        threadImages.push(resolveImageUrl(images[0]));
+      } catch (err) {
+        problems.push(err.message);
+      }
+    }
+
+    return {
+      problems,
+      warnings,
+      imageUrls: threadImages,
+      platforms,
+      imageCount: threadImages.length,
+      threadPartCount: parts.length,
+    };
   }
 
   for (const name of platforms) {
@@ -179,7 +196,12 @@ export async function publishPost(post, { dryRun = false, log = console.log } = 
     const ids = [];
     let parent = null;
     for (let i = 0; i < parts.length; i += 1) {
-      const containerId = await adapter.createContainer({ text: parts[i], replyToId: parent });
+      const containerId = await adapter.createContainer({
+        text: parts[i],
+        imageUrl: i === 0 ? imageUrls[0] ?? null : null,
+        altText: i === 0 ? post.meta.alt : undefined,
+        replyToId: parent,
+      });
       await adapter.waitForContainer(containerId, {
         onTick: (status) => log(`  Threads: bagian ${i + 1} ${status}`),
       });

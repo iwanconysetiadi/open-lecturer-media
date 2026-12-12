@@ -3,7 +3,10 @@ when: 2026-12-13T09:00+07:00
 platform: threads
 status: draft
 thread: yes
+image: media/launch-card.jpg
+alt: Kartu peluncuran Open Lecturer versi 1 dengan logo dan alamat openlecturer.site
 ---
+
 1/20
 Open Lecturer is now available.
 
