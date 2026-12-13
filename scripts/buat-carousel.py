@@ -223,6 +223,48 @@ CAROUSELS = {
         {"kicker": "Peta aktivitas", "headline": "Rencana yang menyebut siapa dan apa yang dihasilkan.", "body": "Brief, spesialis yang disarankan, dan output terlihat sebelum pekerjaan dijalankan.", "shot": "activity-map.png", "size": 64},
         {"kicker": "Batasnya", "headline": "Yang memutuskan tetap dosen dan peneliti.", "body": "Asisten membantu menjalankan pekerjaan. Ketepatan isi, metode, dan keputusan akhir tetap diperiksa manusia.", "size": 88, "cta": True, "strip": [("Human-in-the-loop", "verifikasi oleh Anda"), ("Windows · macOS · Linux", "aplikasi desktop"), ("Open-source", "kode bisa dibaca"), ("Model-agnostic", "tidak dikunci satu model")], "note": "Jadwal berjalan di komputer Anda, jadi perangkat harus menyala."},
     ],
+    "d": [
+        {"kicker": "Pengajaran", "headline": "Bahan ajar yang bisa diperiksa sebelum dibagikan.", "body": "Ruang kerja Teaching memakai model room yang sama: brief dulu, spesialis dipilih, keluaran disiapkan.", "size": 84, "strip": [("Teaching", "rencana pertemuan"), ("Assessment", "rubrik dan soal"), ("Curriculum", "peta capaian"), ("Laboratory", "kerja praktik")]},
+        {"kicker": "Brief kelas", "headline": "Yang perlu dijelaskan sebelum materi ditulis.", "body": "Mata kuliah, audiens, tingkat, capaian pembelajaran, bahasa, dan materi yang sudah ada.", "shot": "teaching.png", "size": 66},
+        {"kicker": "Urutan kerja", "headline": "Capaian dulu, materi kemudian.", "bullets": ["Capaian pembelajaran · apa yang harus bisa dilakukan", "Bobot SKS · ukuran pekerjaan", "Materi lama · titik mulai, bukan nol", "Bahasa · sesuai kelasnya"], "size": 88},
+        {"kicker": "Batas", "headline": "Materi hasil generate tetap perlu tinjauan akademik.", "body": "Sebelum dibagikan ke mahasiswa, periksa ketepatan isi, contoh, dan tingkat kesulitannya.", "size": 80, "strip": [("Kira", "rancangan pembelajaran"), ("Vina", "rubrik dan asesmen")]},
+        {"kicker": "Mulai", "headline": "Satu pertemuan dulu, bukan satu semester.", "body": "Windows, macOS, dan Linux.", "size": 88, "cta": True, "strip": [("Gratis", "tanpa biaya lisensi"), ("Open-source", "kode bisa dibaca"), ("Desktop", "satu ruang kerja"), ("Human-in-the-loop", "diperiksa dosen")], "note": "Capaian dan konteks kelas tetap ditentukan pengampu."},
+    ],
+    "e": [
+        {"kicker": "Penulisan", "headline": "Menulis bukan satu kolom percakapan.", "body": "Room untuk struktur dan argumen, editor untuk kontrol atas kalimat. Keduanya membuka dokumen proyek yang sama.", "size": 84, "strip": [("Room", "struktur dan revisi besar"), ("Editor", "kontrol atas teks"), ("Preview", "hasil dan outline"), ("References", "sitasi Zotero")]},
+        {"kicker": "Editor", "headline": "Dokumen, teks, dan pratinjau dalam satu layar.", "body": "Tab Preview, Outline, dan References berdampingan dengan teks.", "shot": "writing.png", "size": 62},
+        {"kicker": "Kebiasaan kecil", "headline": "Menyimpan sambil mengetik, bukan sesudahnya.", "bullets": ["Simpan otomatis · tidak ada tombol simpan", "Jumlah kata · terlihat saat menulis", "Sitasi Zotero · kunci yang bertahan saat ekspor", "Outline · kerangka terbaca dari dokumen"], "size": 84},
+        {"kicker": "Dua cara", "headline": "Kerangka di room, kalimat di editor.", "body": "Revisi besar lebih mudah di room. Kalimat yang harus tepat lebih mudah di editor. Dokumennya tetap satu.", "size": 84},
+        {"kicker": "Mulai", "headline": "Draf pertama boleh berantakan.", "body": "Yang penting tersimpan dan bisa diperiksa.", "size": 88, "cta": True, "strip": [("Markdown", "teks yang terbaca"), ("LaTeX", "ekspor saat siap"), ("Zotero", "sumber terhubung"), ("Gratis", "open-source")], "note": "Argumen dan ketepatan sitasi tetap tanggung jawab penulis."},
+    ],
+    "f": [
+        {"kicker": "Tinjauan", "headline": "Meninjau bukan membaca ulang tanpa jejak.", "body": "Ruang kerja Analysis menghasilkan temuan, bukan draf: lokasi, bukti, saran, dan status.", "size": 84, "strip": [("Lokasi", "kalimat yang ditinjau"), ("Bukti", "dasar penilaian"), ("Saran", "arah revisi"), ("Status", "open atau resolved")]},
+        {"kicker": "Setiap temuan", "headline": "Empat hal dicatat, satu per satu.", "bullets": ["Lokasi · di mana kalimatnya berada", "Bukti · kutipan atau alasan", "Saran revisi · bukan sekadar kritik", "Tingkat · info, warning, atau error"], "size": 88},
+        {"kicker": "Pratinjau", "headline": "Sumber tetap terbuka di samping temuan.", "body": "Supaya kalimat dan lokasinya bisa diperiksa langsung, bukan dipercaya begitu saja.", "size": 84},
+        {"kicker": "Pendapat kedua", "headline": "Discuss mengirim sumber dan temuan ke asisten reviewer.", "body": "Dipakai ketika satu temuan butuh penalaran tambahan, bukan ketika Anda ingin jawaban yang setuju.", "size": 72},
+        {"kicker": "Mulai", "headline": "Tinjauan yang bisa dipertanggungjawabkan.", "body": "Temuan menjadi catatan yang bisa dibuka lagi, bukan ingatan yang menguap.", "size": 80, "cta": True, "strip": [("Open", "belum selesai"), ("Resolved", "sudah ditangani"), ("Discuss", "pendapat kedua"), ("Gratis", "open-source")], "note": "Keputusan menerima atau menolak temuan tetap milik penulis."},
+    ],
+    "g": [
+        {"kicker": "Agentic AI", "headline": "Apa yang membuat sistem disebut agentic?", "body": "Ia memilih tindakan, melihat hasilnya, lalu menyesuaikan langkah berikutnya.", "size": 88},
+        {"kicker": "Tiga bagian", "headline": "Model, tool, dan konteks saling melengkapi.", "bullets": ["Model · kemampuan menalar", "Tool · tindakan yang boleh dijalankan", "Konteks · berkas, riwayat, dan instruksi"], "size": 88},
+        {"kicker": "Rencana", "headline": "Satu agent atau satu tim?", "body": "Satu asisten untuk lingkup yang jelas. Tim ketika beberapa keahlian dibutuhkan sekaligus.", "shot": "activity-map.png", "size": 68},
+        {"kicker": "Sering tertukar", "headline": "Asisten, engine, dan provider itu tiga hal berbeda.", "body": "Asisten menyimpan peran. Engine menjalankan. Provider menyediakan model.", "shot": "assistants.png", "size": 58},
+        {"kicker": "Mulai", "headline": "Bukan sihir, tapi langkah yang bisa diperiksa.", "body": "Anda melihat apa yang dijalankan dan hasil apa yang muncul.", "size": 80, "cta": True, "strip": [("Model-agnostic", "pilih provider"), ("Human-in-the-loop", "verifikasi Anda"), ("Review", "perubahan berkas"), ("Gratis", "open-source")], "note": "Ketepatan metode dan interpretasi tetap dinilai manusia."},
+    ],
+    "h": [
+        {"kicker": "Langkah pertama", "headline": "Yang perlu disiapkan sebelum tugas pertama.", "bullets": ["Aplikasi · Open Lecturer desktop", "Engine · program pelaksana, misalnya OpenCode", "Provider · akun layanan model", "Proyek · folder tempat hasil disimpan"], "size": 88},
+        {"kicker": "Empat nama", "headline": "Yang sering tertukar saat pengaturan.", "bullets": ["Open Lecturer · tempat Anda memberi arahan", "Asisten · peran, misalnya Kira atau Nora", "Engine · program yang menjalankan tugas", "Provider · sumber model AI"], "size": 88},
+        {"kicker": "Tugas pertama", "headline": "Satu tugas kecil lebih baik daripada satu semester.", "body": "Contoh di panduan: kerangka satu pertemuan kuliah. Lalu minta perbaikan, dan simpan sebagai berkas.", "size": 78},
+        {"kicker": "Kalau macet", "headline": "Model belum muncul biasanya soal pengaturan.", "bullets": ["Engine · terpasang dan bisa dihubungi", "Akun · kunci atau langganan aktif", "Model · dipilih di engine yang sama"], "size": 84},
+        {"kicker": "Mulai", "headline": "Mulai dari satu proyek, bukan dari prompt sempurna.", "body": "Windows, macOS, dan Linux.", "size": 80, "cta": True, "strip": [("Gratis", "tanpa biaya lisensi"), ("Open-source", "kode bisa dibaca"), ("Panduan", "langkah demi langkah"), ("Desktop", "satu ruang kerja")], "note": "Pemasangan engine dan akun model dilakukan sekali di awal."},
+    ],
+    "i": [
+        {"kicker": "Batas", "headline": "Batas kami sebut lebih dulu, bukan setelah kecewa.", "body": "Bukan daftar kekurangan, melainkan kondisi kerja yang perlu Anda perhitungkan.", "size": 84},
+        {"kicker": "LaTeX", "headline": "Kompilasi berhasil belum tentu PDF siap dibaca.", "body": "Overfull box dan figure yang hilang tetap mungkin muncul. Baca Problems, lalu periksa output-nya.", "size": 78},
+        {"kicker": "Dua batas teknis", "headline": "Engine tidak disertakan, pratinjau PDF read-only.", "bullets": ["LaTeX Studio · pasang TeX lokal lebih dulu", "Zotero · sitasi memakai offset, bukan nomor halaman", "Penanda halaman · disiapkan sendiri di luar aplikasi"], "size": 80, "strip": [("Engine lokal", "TeX dipasang sendiri"), ("Offset karakter", "dilacak mesin"), ("Nomor halaman", "belum tersedia"), ("PDF hasil scan", "perlu OCR")]},
+        {"kicker": "Jadwal", "headline": "Tugas terjadwal berjalan di komputer Anda.", "body": "Perangkat harus menyala. Kalau tidur, run tidak terjadi dan tidak selalu ada notifikasi.", "size": 84},
+        {"kicker": "Sikap", "headline": "Klaim yang terukur lebih berguna daripada janji.", "body": "Tidak ada jaminan kualitas, privasi mutlak, atau penggantian peran dosen.", "size": 80, "cta": True, "strip": [("Bukan pengganti", "dosen dan peneliti"), ("Bukan jaminan", "kualitas hasil"), ("Bisa diperiksa", "berkas dan jejak"), ("Gratis", "open-source")], "note": "Bukti, interpretasi, dan keputusan tetap di tangan manusia."},
+    ],
 }
 
 
