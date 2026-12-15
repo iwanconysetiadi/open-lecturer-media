@@ -30,6 +30,8 @@ export function validatePost(post) {
   const images = imagesOf(post.meta);
   const parts = threadPartsOf(post);
   const topic = String(post.meta.topic ?? '').trim();
+  const videoRaw = String(post.meta.video ?? '').trim();
+  const video = ['', 'none', 'null', '-', 'tidak'].includes(videoRaw.toLowerCase()) ? '' : videoRaw;
 
   if (topic) {
     if (topic.length > 50) problems.push(`topic ${topic.length} karakter, batas Threads 50`);
@@ -37,6 +39,22 @@ export function validatePost(post) {
   }
 
   if (!text) problems.push('teks post kosong');
+
+  let videoUrl = null;
+  if (video) {
+    if (platforms.length !== 1 || platforms[0] !== 'threads') {
+      problems.push('video hanya untuk platform threads');
+    }
+    if (images.length) problems.push('post video tidak boleh sekaligus memuat gambar');
+    if (!/^https?:\/\//i.test(video) && !/\.(mp4|mov)$/i.test(video)) {
+      problems.push('video harus berformat .mp4 atau .mov');
+    }
+    try {
+      videoUrl = resolveImageUrl(video);
+    } catch (err) {
+      problems.push(err.message);
+    }
+  }
 
   if (!post.meta.when) {
     problems.push('field "when" wajib diisi, contoh: 2026-12-15T09:00+07:00');
@@ -74,6 +92,7 @@ export function validatePost(post) {
       problems,
       warnings,
       imageUrls: threadImages,
+      videoUrl,
       platforms,
       imageCount: threadImages.length,
       threadPartCount: parts.length,
@@ -152,7 +171,7 @@ export function validatePost(post) {
     problems.push(`Threads maksimal 20 gambar per carousel (ini ${images.length})`);
   }
 
-  return { problems, warnings, imageUrls, platforms, imageCount: images.length };
+  return { problems, warnings, imageUrls, videoUrl, platforms, imageCount: images.length };
 }
 
 async function buildCarousel(adapter, imageUrls, { text, altText, log }) {
@@ -172,7 +191,7 @@ async function buildCarousel(adapter, imageUrls, { text, altText, log }) {
  * >1 gambar    -> carousel (slide dulu, lalu container induk)
  */
 export async function publishPost(post, { dryRun = false, log = console.log } = {}) {
-  const { problems, warnings, imageUrls, platforms, imageCount } = validatePost(post);
+  const { problems, warnings, imageUrls, videoUrl, platforms, imageCount } = validatePost(post);
   if (problems.length) throw new Error(problems.join('; '));
 
   for (const warning of warnings) log(`  ! ${warning}`);
@@ -215,11 +234,14 @@ export async function publishPost(post, { dryRun = false, log = console.log } = 
       const containerId = await adapter.createContainer({
         text: parts[i],
         imageUrl: imageFor(i),
+        videoUrl: i === 0 ? videoUrl : null,
         altText: imageFor(i) ? post.meta.alt : undefined,
         replyToId: parent,
         topicTag,
       });
       await adapter.waitForContainer(containerId, {
+        attempts: i === 0 && videoUrl ? 40 : 8,
+        delayMs: i === 0 && videoUrl ? 6000 : 8000,
         onTick: (status) => log(`  Threads: bagian ${i + 1} ${status}`),
       });
       const mediaId = await adapter.publishContainer(containerId);
@@ -254,11 +276,13 @@ export async function publishPost(post, { dryRun = false, log = console.log } = 
 
       const containerId = isCarousel
         ? await buildCarousel(adapter, imageUrls, { text, altText: post.meta.alt, log })
-        : await adapter.createContainer({ text, imageUrl: imageUrls[0] ?? null, altText: post.meta.alt, topicTag: post.meta.topic });
+        : await adapter.createContainer({ text, imageUrl: imageUrls[0] ?? null, videoUrl, altText: post.meta.alt, topicTag: post.meta.topic });
 
       log(`  ${adapter.label}: container ${containerId}`);
 
       await adapter.waitForContainer(containerId, {
+        attempts: videoUrl ? 40 : 8,
+        delayMs: videoUrl ? 6000 : 8000,
         onTick: (status) => log(`  ${adapter.label}: ${status}`),
       });
 

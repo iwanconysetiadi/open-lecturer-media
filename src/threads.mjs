@@ -69,12 +69,15 @@ export async function publishingLimit() {
   };
 }
 
-export async function createContainer({ text, imageUrl, altText, replyToId, topicTag }) {
+export async function createContainer({ text, imageUrl, videoUrl, altText, replyToId, topicTag }) {
   const params = {
-    media_type: imageUrl ? 'IMAGE' : 'TEXT',
+    media_type: videoUrl ? 'VIDEO' : imageUrl ? 'IMAGE' : 'TEXT',
     text,
     access_token: config.token,
   };
+  if (videoUrl) {
+    params.video_url = videoUrl;
+  }
   if (imageUrl) {
     params.image_url = imageUrl;
     if (altText) params.alt_text = String(altText).slice(0, 1000);
