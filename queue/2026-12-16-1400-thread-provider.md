@@ -1,11 +1,15 @@
 ---
 when: 2026-12-16T14:00+07:00
 platform: threads
-status: queued
+status: posted
 thread: yes
 topic: AI
 images: media/provider-thread-01.jpg, media/provider-thread-02.jpg, media/provider-thread-03.jpg, media/provider-thread-04.jpg, media/provider-thread-05.jpg, media/provider-thread-06.jpg, media/provider-thread-07.jpg, media/provider-thread-08.jpg, media/provider-thread-09.jpg, media/provider-thread-10.jpg, media/provider-thread-11.jpg, media/provider-thread-12.jpg, media/provider-thread-13.jpg, media/provider-thread-14.jpg, media/provider-thread-15.jpg, media/provider-thread-16.jpg, media/provider-thread-17.jpg, media/provider-thread-18.jpg
 alt: Panduan provider Open Lecturer: dua cara menyambungkan AI lewat kunci API atau program CLI
+posted_at: 2026-12-15T23:38:46.456Z
+threads_post_id: 18121676117039744
+threads_permalink: https://www.threads.com/@openlecturer/post/Dg_N9DeEsu0
+threads_parts: 18
 ---
 
 01/18 · Dua cara memakai AI di Open Lecturer
