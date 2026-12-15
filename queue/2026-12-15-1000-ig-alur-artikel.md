@@ -1,9 +1,12 @@
 ---
 when: 2026-12-15T10:00+07:00
 platform: instagram
-status: draft
+status: posted
 images: media/gelap-ig-1.jpg, media/gelap-ig-2.jpg, media/gelap-ig-3.jpg, media/gelap-ig-4.jpg, media/gelap-ig-5.jpg, media/gelap-ig-6.jpg
 alt: Carousel enam slide bergaya gelap tentang alur satu artikel dari catatan literatur sampai submisi
+posted_at: 2026-12-15T05:25:24.650Z
+ig_post_id: 18608031703070768
+ig_permalink: https://www.instagram.com/p/Dg9RaxdE9XP/
 ---
 
 Satu artikel tidak lahir dari satu percakapan. Ia melewati lima tahap, dan tiap tahap meninggalkan berkas.

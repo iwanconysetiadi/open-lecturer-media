@@ -1,11 +1,15 @@
 ---
 when: 2026-12-15T09:00+07:00
 platform: threads
-status: draft
+status: posted
 thread: yes
 topic: AI
 images: media/gelap-thread-1.jpg, media/gelap-thread-2.jpg, media/gelap-thread-3.jpg, media/gelap-thread-4.jpg, media/gelap-thread-5.jpg
 alt: Lima kartu gelap Open Lecturer tentang tahap artikel: catatan, kerangka, draf, tinjauan, submisi
+posted_at: 2026-12-15T05:24:23.775Z
+threads_post_id: 17981583759160758
+threads_permalink: https://www.threads.com/@openlecturer/post/Dg9RKvvoDo6
+threads_parts: 5
 ---
 
 01/05 · Catatan literatur
