@@ -7,6 +7,7 @@ topic: AI
 images: media/gelap-thread-1.jpg, media/gelap-thread-2.jpg, media/gelap-thread-3.jpg, media/gelap-thread-4.jpg, media/gelap-thread-5.jpg
 alt: Lima kartu gelap Open Lecturer tentang tahap artikel: catatan, kerangka, draf, tinjauan, submisi
 ---
+
 01/05 · Catatan literatur
 
 Sebelum menulis, ada tahap yang paling sering dilewati: mencatat bukti beserta lokasinya.

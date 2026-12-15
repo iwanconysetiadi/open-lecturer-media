@@ -5,6 +5,7 @@ status: draft
 images: media/gelap-ig-1.jpg, media/gelap-ig-2.jpg, media/gelap-ig-3.jpg, media/gelap-ig-4.jpg, media/gelap-ig-5.jpg, media/gelap-ig-6.jpg
 alt: Carousel enam slide bergaya gelap tentang alur satu artikel dari catatan literatur sampai submisi
 ---
+
 Satu artikel tidak lahir dari satu percakapan. Ia melewati lima tahap, dan tiap tahap meninggalkan berkas.
 
 01 · Catatan literatur
