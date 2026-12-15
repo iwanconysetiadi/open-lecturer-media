@@ -48,7 +48,9 @@ export function validatePost(post) {
     if (platforms.length !== 1 || platforms[0] !== 'threads') {
       problems.push('thread bernomor hanya untuk platform threads');
     }
-    if (images.length > 1) problems.push('thread hanya mendukung 1 gambar, dipasang di bagian pertama');
+    if (images.length > 1 && images.length !== parts.length) {
+      problems.push(`thread hanya menerima 1 gambar (bagian pertama) atau ${parts.length} gambar (satu per bagian), ini ${images.length}`);
+    }
     if (parts.length < 2) problems.push('thread butuh minimal 2 bagian (pisahkan dengan baris +++)');
     if (parts.length > 20) problems.push(`Threads maksimal 20 bagian per thread (ini ${parts.length})`);
     parts.forEach((part, i) => {
@@ -58,11 +60,13 @@ export function validatePost(post) {
     });
 
     const threadImages = [];
-    if (images.length === 1) {
-      try {
-        threadImages.push(resolveImageUrl(images[0]));
-      } catch (err) {
-        problems.push(err.message);
+    if (images.length === 1 || images.length === parts.length) {
+      for (const name of images) {
+        try {
+          threadImages.push(resolveImageUrl(name));
+        } catch (err) {
+          problems.push(err.message);
+        }
       }
     }
 
@@ -202,11 +206,16 @@ export async function publishPost(post, { dryRun = false, log = console.log } = 
 
     const ids = [];
     let parent = null;
+    const imageFor = (i) => {
+      if (imageUrls.length === parts.length) return imageUrls[i];
+      if (imageUrls.length === 1 && i === 0) return imageUrls[0];
+      return null;
+    };
     for (let i = 0; i < parts.length; i += 1) {
       const containerId = await adapter.createContainer({
         text: parts[i],
-        imageUrl: i === 0 ? imageUrls[0] ?? null : null,
-        altText: i === 0 ? post.meta.alt : undefined,
+        imageUrl: imageFor(i),
+        altText: imageFor(i) ? post.meta.alt : undefined,
         replyToId: parent,
         topicTag,
       });
