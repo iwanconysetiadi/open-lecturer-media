@@ -1,11 +1,15 @@
 ---
 when: 2026-12-16T17:00+07:00
 platform: threads
-status: queued
+status: posted
 thread: yes
 topic: AI
 images: media/agnostic-thread-01.jpg, media/agnostic-thread-02.jpg, media/agnostic-thread-03.jpg, media/agnostic-thread-04.jpg, media/agnostic-thread-05.jpg, media/agnostic-thread-06.jpg, media/agnostic-thread-07.jpg, media/agnostic-thread-08.jpg, media/agnostic-thread-09.jpg, media/agnostic-thread-10.jpg, media/agnostic-thread-11.jpg, media/agnostic-thread-12.jpg, media/agnostic-thread-13.jpg, media/agnostic-thread-14.jpg, media/agnostic-thread-15.jpg
 alt: Thread Open Lecturer: model-agnostic dan skill bawaan yang umum untuk semua bidang
+posted_at: 2026-12-16T02:28:21.186Z
+threads_post_id: 18224392255354642
+threads_permalink: https://www.threads.com/@openlecturer/post/Dg_hcQpk6Mr
+threads_parts: 15
 ---
 
 01/15 · Tidak terikat satu AI
