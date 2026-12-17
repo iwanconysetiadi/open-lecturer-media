@@ -1,11 +1,15 @@
 ---
 when: 2026-12-17T16:00+07:00
 platform: threads
-status: queued
+status: posted
 thread: yes
 topic: AI
 images: media/file-thread-01.jpg, media/file-thread-02.jpg, media/file-thread-03.jpg, media/file-thread-04.jpg, media/file-thread-05.jpg, media/file-thread-06.jpg, media/file-thread-07.jpg, media/file-thread-08.jpg, media/file-thread-09.jpg, media/file-thread-10.jpg, media/file-thread-11.jpg, media/file-thread-12.jpg, media/file-thread-13.jpg, media/file-thread-14.jpg, media/file-thread-15.jpg
 alt: Panduan manajemen berkas Open Lecturer: folder proyek, artefak, template, ekspor, dan backup
+posted_at: 2026-12-17T15:40:33.676Z
+threads_post_id: 18118237166607916
+threads_permalink: https://www.threads.com/@openlecturer/post/DhDg44dGXfp
+threads_parts: 15
 ---
 
 01/15 · Di mana berkas saya sebenarnya?
