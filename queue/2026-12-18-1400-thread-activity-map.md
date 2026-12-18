@@ -1,11 +1,15 @@
 ---
 when: 2026-12-18T14:00+07:00
 platform: threads
-status: queued
+status: posted
 thread: yes
 topic: AI
 images: media/activity-thread-01.jpg, media/activity-thread-02.jpg, media/activity-thread-03.jpg, media/activity-thread-04.jpg, media/activity-thread-05.jpg, media/activity-thread-06.jpg, media/activity-thread-07.jpg, media/activity-thread-08.jpg, media/activity-thread-09.jpg, media/activity-thread-10.jpg
 alt: Thread Open Lecturer tentang Activity Map: memilih aktivitas, meninjau tim, dan menjalankan brief
+posted_at: 2026-12-18T05:59:01.958Z
+threads_post_id: 18222297304364686
+threads_permalink: https://www.threads.com/@openlecturer/post/DhFDWBYGAvD
+threads_parts: 10
 ---
 
 01/10 · Bukan cuma pilih asisten
