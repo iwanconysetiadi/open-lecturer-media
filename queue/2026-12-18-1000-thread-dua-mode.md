@@ -1,11 +1,15 @@
 ---
 when: 2026-12-18T10:00+07:00
 platform: threads
-status: queued
+status: posted
 thread: yes
 topic: AI
 images: media/mode-thread-01.jpg, media/mode-thread-02.jpg, media/mode-thread-03.jpg, media/mode-thread-04.jpg, media/mode-thread-05.jpg, media/mode-thread-06.jpg, media/mode-thread-07.jpg, media/mode-thread-08.jpg, media/mode-thread-09.jpg, media/mode-thread-10.jpg
 alt: Thread Open Lecturer: dua mode chat, satu asisten atau tim, beserta kapan memakainya
+posted_at: 2026-12-18T05:48:14.745Z
+threads_post_id: 18119746946127006
+threads_permalink: https://www.threads.com/@openlecturer/post/DhFCGpxGLu8
+threads_parts: 10
 ---
 
 01/10 · Dua mode, satu aplikasi
